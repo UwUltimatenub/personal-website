@@ -31,28 +31,32 @@
         }
       })();
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <header>
-      <a class="name" href="#top">eric zeng</a>
+    <header id="top">
+      <a class="name" href="#top" aria-label="Eric Zeng"><img src="/favicon.svg" alt="" width="54" /></a>
+      <div class="status"><span class="dot"></span>Open to internships</div>
       <nav aria-label="Primary navigation">
-        <a href="#about">about</a>
-        <a href="#experience">experience</a>
-        <a href="#projects">projects</a>
-        <a href="#contact">contact</a>
-        <button id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch color theme"><span aria-hidden="true">◐</span></button>
+        <a href="#about">About</a><a href="#experience">Experience</a><a href="#projects">Builds</a><a href="#contact">Contact</a>
       </nav>
+      <button id="theme-toggle" type="button" aria-label="Switch theme">◐</button>
+      <div class="location"><span>Ontario, Canada</span><a href="#lickitung">Featured project ↘</a></div>
     </header>
-
     <main id="main-content">
-      <section class="intro" id="top" aria-labelledby="intro-title">
-        <p class="eyebrow">engineering · robotics · manufacturing</p>
-        <h1 id="intro-title">Eric Zeng</h1>
+      <section class="intro" aria-labelledby="intro-title">
+        <div class="drawing" aria-hidden="true">
+          <canvas></canvas>
+          <span>Fig. 01 &nbsp; / &nbsp; Liquid metal</span><span id="coords">X 0000 &nbsp; Y 0000</span>
+        </div>
+        <div class="strip"><span>Robotics</span><span>Mechanical design</span><span>Autonomous systems</span></div>
+        <h1 id="intro-title" aria-label="Eric Zeng"><span>Eric</span> <svg aria-hidden="true" viewBox="0 0 100 100"><path fill="currentColor" d="M50 0C54 43 57 46 100 50C57 54 54 57 50 100C46 57 43 54 0 50C43 46 46 43 50 0"/></svg> <span>Zeng</span></h1>
+        <div class="strip"><span>Western University</span><span>BEng 2029</span><a href="#about">Scroll ↓</a></div>
+      </section>
+      <div class="profile">
+      <section id="about" aria-labelledby="about-title">
+        <h2 id="about-title">About</h2>
         <p class="lede">Western University engineering student, robotics designer, programmer, and mentor. I turn ideas into reliable, competition-ready machines.</p>
         <a class="primary-link" href="#lickitung">View featured project <span aria-hidden="true">↓</span></a>
         <dl class="facts">
@@ -62,10 +66,6 @@
           <div><dt>education</dt><dd>Western University · BEng 2029</dd></div>
           <div><dt>status</dt><dd><span class="dot" aria-hidden="true"></span>open to internships</dd></div>
         </dl>
-      </section>
-
-      <section id="about" aria-labelledby="about-title">
-        <h2 id="about-title">about</h2>
         <div class="prose">
           <p>I enjoy the entire engineering process—from the first sketch to the final autonomous routine.</p>
           <p>I founded and captained a competitive robotics team and now mentor the next generation of builders. My work blends CAD, hands-on fabrication, sensor integration, and command-based programming. I care about robust mechanisms, clean systems, and teams that work well together.</p>
@@ -86,10 +86,26 @@
         </div>
       </section>
 
-      <section id="projects" aria-labelledby="projects-title">
-        <h2 id="projects-title">selected projects</h2>
-        <p class="section-intro">Competition robots and design studies spanning mentorship, programming, CAD, CAM, and hands-on manufacturing.</p>
-
+      </div>
+      <section id="projects" aria-label="Builds">
+        <div class="stage">
+          <div class="letters" aria-hidden="true">BUILD</div>
+          <div class="previews">
+            <a href="#lickitung"><video class="lazy-video" muted loop playsinline preload="none" poster="/media/lickitung/auto-cycle.webp"><source data-src="/media/lickitung/auto-cycle.mp4" type="video/mp4"></video><span>Lickitung <small>01 / 04 ↗</small></span></a>
+            <a href="#midkey"><div class="manufacturing" aria-hidden="true">
+              <img src="/media/midkey/img_0842.webp" alt="A freshly machined aluminum sprocket on a workbench" loading="lazy" />
+              <img src="/media/midkey/img_1067.webp" alt="A pocketed aluminum robot plate after CNC machining" loading="lazy" />
+              <img src="/media/midkey/32522915-26f1-49b5-a374-3c286e724b01.webp" alt="Fusion 360 CAM toolpaths arranged over a stock sheet" loading="lazy" />
+              <img src="/media/midkey/img_0843.webp" alt="Fusion 360 toolpath simulation for a custom aluminum sprocket" loading="lazy" />
+            </div><span>Midkey <small>02 / 04 ↗</small></span></a>
+            <a href="#furlin"><video class="lazy-video" muted loop playsinline preload="none" poster="/media/furlin/auto-score.webp"><source data-src="/media/furlin/auto-score.mp4" type="video/mp4"></video><span>Furlin <small>03 / 04 ↗</small></span></a>
+            <a href="#toyota"><img loading="lazy" alt="" src="/media/toyota.png"><span>Toyota <small>04 / 04 ↗</small></span></a>
+          </div>
+          <a class="skip-builds" href="#skills">Skip gallery ↓</a>
+        </div>
+      </section>
+      <dialog id="details" aria-label="Project details">
+        <form method="dialog"><button>← Back to builds</button></form>
         <article class="project featured" id="lickitung">
           <div class="project-heading">
             <div><p class="meta">featured · competition robot · 2026</p><h3>Lickitung</h3><p class="project-subtitle">Alectrona’s robot for the FIRST Robotics Competition game REBUILT.</p></div>
@@ -159,7 +175,7 @@
           <ul class="tags" aria-label="Tools used"><li>Onshape</li><li>Robot architecture</li><li>CAD study</li></ul>
           <p class="project-links"><a href="https://teamdave.ca/2025-reefscape/" target="_blank" rel="noreferrer">view the inspiration ↗</a></p>
         </article>
-      </section>
+      </dialog>
 
       <section id="skills" aria-labelledby="skills-title">
         <h2 id="skills-title">toolkit</h2>
@@ -173,16 +189,16 @@
 
       <section id="contact" aria-labelledby="contact-title">
         <h2 id="contact-title">contact</h2>
-        <p>Have a project, team, or idea? <a href="mailto:ericzeng210@gmail.com">Send me an email ↗</a></p>
+        <a class="email" href="mailto:ericzeng210@gmail.com">Get in touch <span>↗</span></a>
         <p class="links"><a href="https://github.com/UwUltimatenub" target="_blank" rel="noreferrer">github ↗</a><a href="https://www.linkedin.com/in/eric-zeng07/" target="_blank" rel="noreferrer">linkedin ↗</a></p>
       </section>
     </main>
 
-    <footer><span>eric zeng</span><span>updated <span id="year"></span></span></footer>
+    <footer><span>eric zeng</span><a href="#top">Back to top ↑</a><span>updated <span id="year"></span></span></footer>
 
     <dialog id="model-dialog" aria-labelledby="model-dialog-title">
       <div class="dialog-shell">
-        <div class="viewer-bar"><span id="viewer-status" role="status" aria-live="polite">interactive model</span><span><button id="reset-view" type="button">reset</button><button id="fullscreen-view" type="button">fullscreen</button><button id="close-view" type="button">close</button></span></div>
+        <div class="viewer-bar"><span id="viewer-status" role="status" aria-live="polite">interactive model</span><span><button id="wire" aria-pressed="false">wireframe</button><button id="projection" aria-pressed="false">ortho</button><button id="reset-view" type="button">reset</button><button id="fullscreen-view" type="button">fullscreen</button><button id="close-view" type="button">close</button></span></div>
         <div id="cad-viewer" aria-label="Interactive 3D CAD model viewer">
           <div class="viewer-loading"><span aria-hidden="true"></span><span class="loading-copy">loading model</span></div>
           <p class="viewer-hint">drag to rotate · scroll to zoom · right drag to pan</p>

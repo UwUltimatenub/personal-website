@@ -1,0 +1,141 @@
+#projects {
+  height:630svh;
+  position:relative;
+  --stage-bg:#315fca;
+  --stage-dots:#ffffff38;
+  --stage-depth:#112e74;
+  --edge:#8fafea;
+  --side:#456ec1;
+  --face:linear-gradient(155deg,#fff 12%,var(--stage-type) 46%,#ccdafa 100%);
+  --stage-type:#f7f6f2;
+  color:var(--stage-type);
+}
+[data-theme="dark"] #projects {
+  --stage-bg:#0b1322;
+  --stage-dots:#82aaff40;
+  --stage-depth:#102957;
+  --edge:#507dde;
+  --side:#254da4;
+  --face:linear-gradient(155deg,#c7dfff 0%,var(--stage-type) 45%,#5282e8 100%);
+  --stage-type:var(--blue);
+}
+[data-theme="dark"] .previews a {
+  background:var(--surface);
+  border-color:var(--surface);
+  box-shadow:0 0 0 1px var(--blue), 0 6px 0 #060b13;
+}
+[data-theme="dark"] .skip-builds {background:var(--blue-soft);color:var(--ink)}
+[data-theme="dark"] .previews a[href="#toyota"] img {
+  background:radial-gradient(#82aaff40 1px,transparent 1px) center/15px 15px,#263855;
+}
+.stage {
+  position:sticky;top:0;height:100svh;overflow:clip;isolation:isolate;
+}
+.stage::before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  opacity:var(--reveal,1);
+  background:radial-gradient(var(--stage-dots) 1px,transparent 1px) center/22px 22px var(--stage-bg);
+}
+.letters {font:400 19svh/1 Anton,sans-serif;pointer-events:none}
+.letters span {
+  position:absolute;left:0;top:0;
+  color:var(--edge);
+  text-shadow:
+    -.005em .008em var(--edge),
+    -.010em .016em var(--side),
+    -.015em .024em var(--side),
+    -.020em .032em var(--side),
+    -.025em .040em var(--side),
+    -.030em .048em var(--side),
+    -.035em .056em var(--stage-depth),
+    -.040em .064em var(--stage-depth),
+    -.045em .072em var(--stage-depth),
+    -.055em .098em .045em #020d2f66;
+}
+/* Keep the lit face separate from the extruded edge behind it. */
+.letters span::after {
+  content:attr(data-glyph);
+  position:absolute;inset:0;
+  background:var(--face);
+  background-clip:text;
+  color:transparent;
+  text-shadow:none;
+  -webkit-text-stroke:.005em var(--stage-depth);
+}
+.letters span.in-front {filter:drop-shadow(-.025em .045em .025em #0005)}
+.letters span.in-front {z-index:2}
+.previews a:nth-child(odd) {z-index:3}
+.letters div:first-child span.in-front {z-index:4}
+.previews a {
+  position:absolute;top:0;left:0;width:min(39vw,53svh);z-index:1;
+  background:#11171c;color:#f7f6f2;text-decoration:none;
+  border:4px solid #11171c;box-shadow:0 6px 0 #193e98;
+
+}
+.previews a:is(:hover,:focus-visible) {outline:3px solid #f7f6f2;outline-offset:1px}
+.previews :is(img,video) {display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.previews img {background:radial-gradient(#315fca33 1px,transparent 1px) center/15px 15px,#e9eefc;object-fit:contain}
+.previews span,.skip-builds,#details button {font:12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.previews span {display:flex;justify-content:space-between;align-items:center;padding:6px 7px 3px}
+.previews small {font:inherit}
+.skip-builds {position:absolute;bottom:12px;right:12px;z-index:4;padding:8px;background:#11171c;text-decoration:none}
+.skip-builds:hover {color:#82aaff}
+body:has(#details[open]) {overflow:hidden}
+dialog#details {scroll-padding-top:52px;background:var(--paper);color:var(--ink);overflow:auto;max-height:90svh;overscroll-behavior:contain}
+#details form {position:sticky;top:0;z-index:1;background:var(--ink);color:var(--paper)}
+#details form button {padding:16px}
+#details form button:hover {text-decoration:underline}
+@media(max-aspect-ratio:1/1){
+ .previews a {width:min(78vw,52svh)}
+}
+@media(prefers-reduced-motion:reduce){
+ .stage::before {opacity:1}
+ #projects,.stage {height:auto}
+ .stage {position:relative;padding:24px;clip-path:none!important;mask-image:none!important}
+ .letters {font-size:15vw;display:flex;justify-content:center;margin-bottom:24px}
+ .letters span:not(:first-child) {display:none}
+ .letters span:first-child,.previews a {position:relative;transform:none!important}
+ .previews {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:20px}
+ .previews a {width:100%}
+ .skip-builds {display:none}
+}
+.manufacturing {display:grid;overflow:hidden}
+/* Keep the machining area in frame in both the slideshow and detail grid. */
+.manufacturing img, #midkey .photo-grid img {
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  object-position: 50% var(--focus-y);
+}
+img[src$="32522915-26f1-49b5-a374-3c286e724b01.webp"] {--focus-y: 24%}
+img[src$="img_0843.webp"] {--focus-y: 3%}
+img[src$="img_0842.webp"] {--focus-y: 48%}
+img[src$="img_1067.webp"] {--focus-y: 62%}
+.manufacturing img {grid-area:1/1;min-width:0;opacity:0}
+.previews a[href="#toyota"] img {aspect-ratio: 3/2}
+.manufacturing img:first-child {opacity:1}
+@media (prefers-reduced-motion:no-preference) {
+  .manufacturing img {animation:shop-photos 12s infinite}
+  .manufacturing img:nth-child(2) {animation-delay:3s}
+  .manufacturing img:nth-child(3) {animation-delay:6s}
+  .manufacturing img:nth-child(4) {animation-delay:9s}
+  @keyframes shop-photos {
+    0%,25% {opacity:1}
+    29%,96% {opacity:0}
+    100% {opacity:1}
+  }
+}
+
+/* Show Furlin's entire vertical scoring run, clear of the foreground letters. */
+.previews a[href="#furlin"] {
+  width: min(100%, 26svh);
+  justify-self: center;
+}
+.previews a[href="#furlin"] video {
+  aspect-ratio: 480 / 854;
+  object-fit: contain;
+}
+.previews a[href="#furlin"] span {
+  flex-wrap: wrap;
+  gap: 0 6px;
+  font-size: clamp(10px, 1.5svh, 12px);
+}

@@ -1,3 +1,8 @@
+import "@fontsource/anton/latin-400.css";
+import "@fontsource/instrument-serif/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "./motion.js";
+import "./viewer.css";
 import './styles.css';
 
 document.querySelector('#year').textContent = new Date().getFullYear();

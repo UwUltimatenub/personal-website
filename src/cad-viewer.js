@@ -78,6 +78,42 @@ export function createCadViewer() {
   let animationFrame;
   let requestId = 0;
 
+  const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, .01, 1000);
+  const projection = document.querySelector('#projection');
+  const wire = document.querySelector('#wire');
+  const lines = new THREE.MeshBasicMaterial({ color: 0x82aaff, wireframe: true });
+
+  function updateProjection() {
+    const halfHeight = camera.position.distanceTo(controls.target) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    ortho.left = -halfHeight * camera.aspect;
+    ortho.right = -ortho.left;
+    ortho.top = halfHeight;
+    ortho.bottom = -halfHeight;
+    ortho.updateProjectionMatrix();
+  }
+
+  function switchCamera(next) {
+    next.position.copy(controls.object.position);
+    next.quaternion.copy(controls.object.quaternion);
+    controls.object = next;
+    controls.update();
+    projection.setAttribute('aria-pressed', String(next === ortho));
+  }
+
+  projection.addEventListener('click', () => {
+    if (controls.object === camera) {
+      ortho.zoom = 1;
+      updateProjection();
+      switchCamera(ortho);
+    } else {
+      switchCamera(camera);
+    }
+  });
+  wire.addEventListener('click', () => {
+    scene.overrideMaterial = scene.overrideMaterial ? null : lines;
+    wire.setAttribute('aria-pressed', String(!!scene.overrideMaterial));
+  });
+
   function disposeModel() {
     if (!activeModel) return;
     scene.remove(activeModel);
@@ -97,8 +133,9 @@ export function createCadViewer() {
     if (!width || !height) return;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
+    updateProjection();
     camera.updateProjectionMatrix();
-    renderer.render(scene, camera);
+    renderer.render(scene, controls.object);
   }
 
   function frameModel(model) {
@@ -115,13 +152,13 @@ export function createCadViewer() {
     camera.updateProjectionMatrix();
     controls.target.set(0, 0, 0);
     controls.update();
-    renderer.render(scene, camera);
+    renderer.render(scene, controls.object);
   }
 
   function animate() {
     if (!active) return;
     controls.update();
-    renderer.render(scene, camera);
+    renderer.render(scene, controls.object);
     animationFrame = requestAnimationFrame(animate);
   }
 
@@ -138,6 +175,8 @@ export function createCadViewer() {
     const info = projects[projectKey];
     if (!info) throw new Error(`Unknown project: ${projectKey}`);
     const currentRequest = ++requestId;
+    if (controls.object === ortho) switchCamera(camera);
+    if (scene.overrideMaterial) wire.click();
     setActive(true);
     loading.classList.remove('hidden');
     status.textContent = 'LOADING INTERACTIVE MODEL';
@@ -166,6 +205,7 @@ export function createCadViewer() {
 
   function reset() {
     if (!activeModel || !framedPosition) return;
+    if (controls.object === ortho) switchCamera(camera);
     camera.position.copy(framedPosition);
     controls.target.set(0, 0, 0);
     controls.update();
