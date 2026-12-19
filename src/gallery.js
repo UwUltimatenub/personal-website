@@ -36,7 +36,7 @@ function layout() {
   draw();
 }
 
-const entranceScreens = 1.1;
+const entranceScreens = .85;
 // U and L drift against the project travel to separate the depth planes.
 const rowSpeeds = [.56, -.20, .78, -.33, .16];
 function smooth(value) {
@@ -44,17 +44,42 @@ function smooth(value) {
   return t * t * (3 - 2 * t);
 }
 
-function draw() {
+// Keep native scroll authoritative. Let the whole scene trail it briefly
+// so the foreground letters and project cards stay in step.
+let position = 0;
+let frame = 0;
+let lastTime = 0;
+function scheduleDraw() {
+  if (!frame && !reduced.matches) frame = requestAnimationFrame(draw);
+}
+
+function draw(time) {
+  cancelAnimationFrame(frame);
+  frame = 0;
   if (reduced.matches) return;
   const { top, height } = gallery.getBoundingClientRect();
   const h = stage.offsetHeight;
-  if (top > h || top < -height) return;
+  if (top > h || top < -height) {
+    lastTime = 0;
+    return;
+  }
   const intro = h * entranceScreens;
-  const entry = Math.max(0, Math.min(1, -top / intro));
-  const p = Math.max(0, Math.min(1, (-top - intro) / (height - h - intro)));
+  const target = Math.max(0, Math.min(height - h, -top));
+  const dt = time - lastTime;
+  lastTime = time || 0;
+  if (!time || target <= intro || top < h - height) {
+    position = target;
+  } else {
+    const lag = Math.max(-h * .24, Math.min(h * .24, target - position));
+    position = Math.max(intro, target - lag * Math.exp(-(dt > 150 ? 16 : dt) / 105));
+    if (Math.abs(position - target) > .1) scheduleDraw();
+    else position = target;
+  }
+  const entry = Math.max(0, Math.min(1, position / intro));
+  const p = Math.max(0, Math.min(1, (position - intro) / (height - h - intro)));
   // Let the existing grid show through until the letters separate.
-  stage.style.setProperty('--reveal', smooth((entry - .16) / .72));
-  stage.style.clipPath = `inset(0 ${40 * (1 - smooth(entry / .22))}%)`;
+  stage.style.setProperty('--reveal', smooth(entry / .86));
+
   const width = stage.offsetWidth;
   const distance = width + cards[0].offsetWidth;
   const travel = distance + (cards.length - 1) * .58 * width;
@@ -71,7 +96,7 @@ function draw() {
     const cells = row.children;
     const step = width / (cells.length - 4);
     // The stack opens from the middle, then spreads beyond the viewport.
-    const burst = smooth((entry - .24 - Math.abs(i - 2) * .035) / .64);
+    const burst = smooth((entry - Math.abs(i - 2) * .025) / .91);
     const spread = burst * (1 + .23 * Math.sin(Math.PI * burst));
     const speed = rowSpeeds[i];
     const phase = scroll * speed / step;
@@ -90,7 +115,9 @@ function draw() {
 
     for (let j = 0; j < cells.length; j++) {
       // Avoid stacking identical shadows on the initial five glyphs.
-      cells[j].style.opacity = j === Math.floor(cells.length / 2) ? 1 : smooth(spread / .32);
+      const opacity = j === Math.floor(cells.length / 2) ? 1 : smooth(spread / .32);
+      cells[j].style.opacity = opacity;
+      if (!opacity) continue;
       const id = column + j - 2;
       const x = width / 2 + ((id + .5 - phase) * step - width / 2) * spread;
       const side = x / width - .5;
@@ -108,7 +135,48 @@ new ResizeObserver(layout).observe(stage);
 document.fonts.ready.then(layout);
 document.fonts.addEventListener('loadingdone', layout);
 reduced.addEventListener('change', layout);
-addEventListener('scroll', draw, {passive:true});
+addEventListener('scroll', scheduleDraw, {passive:true});
+
+// Map horizontal pulls to the same scroll range as wheel and keyboard input.
+let drag;
+stage.addEventListener('pointerdown', event => {
+  if (reduced.matches || !event.isPrimary || event.button !== 0) return;
+  const {top, height} = gallery.getBoundingClientRect();
+  const range = height - stage.offsetHeight;
+  if (top > 1 || -top > range + 1) return;
+  const travel = stage.offsetWidth * (1 + .58 * (cards.length - 1)) + cards[0].offsetWidth;
+  const ratio = (range - stage.offsetHeight * entranceScreens) / travel;
+  drag = {id:event.pointerId, x:event.clientX, y:event.clientY, range, ratio, active:false};
+});
+stage.addEventListener('dragstart', event => {
+  if (drag) event.preventDefault();
+});
+stage.addEventListener('pointermove', event => {
+  if (drag?.id !== event.pointerId) return;
+  const dx = drag.x - event.clientX;
+  if (!drag.active) {
+    if (Math.abs(dx) < 6) return;
+    if (Math.abs(dx) < Math.abs(event.clientY - drag.y)) {
+      drag = null;
+      return;
+    }
+    stage.setPointerCapture(event.pointerId);
+    stage.classList.add('dragging');
+    drag.active = true;
+  }
+  drag.x = event.clientX;
+  const current = -gallery.getBoundingClientRect().top;
+  const next = Math.max(0, Math.min(drag.range, current + dx * drag.ratio));
+  window.scrollBy({top:next - current, behavior:'instant'});
+});
+function endDrag(event) {
+  if (drag?.id !== event.pointerId) return;
+  stage.classList.remove('dragging');
+  drag = null;
+}
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+stage.addEventListener('lostpointercapture', endDrag);
 layout();
 
 function centerCard(i) {

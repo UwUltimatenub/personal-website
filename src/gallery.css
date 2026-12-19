@@ -139,3 +139,8 @@ img[src$="img_1067.webp"] {--focus-y: 62%}
   gap: 0 6px;
   font-size: clamp(10px, 1.5svh, 12px);
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  .stage {touch-action:pan-y pinch-zoom;user-select:none;cursor:grab}
+  .stage.dragging,.stage.dragging * {cursor:grabbing}
+}
