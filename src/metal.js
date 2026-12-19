@@ -20,15 +20,19 @@ export function createMetal(canvas, coords, reduced) {
       vec2 v = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.);
       gl_Position = vec4(v,0.,1.);
     }`);
-  attach(gl.FRAGMENT_SHADER, fragment);
+  const maxRipples = 32;
+  attach(gl.FRAGMENT_SHADER, fragment.replace('MAX_RIPPLES', maxRipples));
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
   const uniform = name => gl.getUniformLocation(program,name);
-  const time = uniform('time'), cursor = uniform('cursor'), pulse = uniform('pulse');
+  const time = uniform('time'), cursor = uniform('cursor');
+  const pulses = uniform('pulses[0]'), pulseCount = uniform('pulseCount');
   const resolution = uniform('resolution'), dark = uniform('dark');
   let visible = false, frame, x = 0, y = 0, strength = 0, tx = 0, ty = 0, active = 0;
-  let clickX = 0, clickY = 0, start = -10;
+  // Pack each wave's center and start time together for the shader.
+  const waves = new Float32Array(maxRipples * 3);
+  let count = 0;
 
   function draw(ms) {
     const t = ms / 1000;
@@ -37,7 +41,15 @@ export function createMetal(canvas, coords, reduced) {
     strength += (active-strength)*.1;
     gl.uniform1f(time, reduced.matches ? 0 : t);
     gl.uniform3f(cursor,x,y,reduced.matches ? 0 : strength);
-    gl.uniform3f(pulse,clickX,clickY,reduced.matches ? 10 : Math.min(10,t-start));
+    if (reduced.matches) count = 0;
+    let expired = 0;
+    while (expired < count && t - waves[expired * 3 + 2] >= 4) expired++;
+    if (expired) {
+      waves.copyWithin(0, expired * 3, count * 3);
+      count -= expired;
+      if (count) gl.uniform3fv(pulses, waves, 0, count * 3);
+    }
+    gl.uniform1i(pulseCount, count);
     gl.drawArrays(gl.TRIANGLES,0,3);
     if (visible && !reduced.matches) frame = requestAnimationFrame(draw);
   }
@@ -61,9 +73,14 @@ export function createMetal(canvas, coords, reduced) {
   canvas.addEventListener('pointerleave',()=>{active=0});
   canvas.addEventListener('pointerdown',e=>{
     point(e);
-    clickX=tx;
-    clickY=ty;
-    start=performance.now()/1000;
+    if (reduced.matches) return;
+    if (count === maxRipples) {
+      waves.copyWithin(0, 3);
+      count--;
+    }
+    waves.set([tx, ty, performance.now() / 1000], count * 3);
+    count++;
+    gl.uniform3fv(pulses, waves, 0, count * 3);
   });
   new ResizeObserver(refresh).observe(canvas);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh()}).observe(canvas);

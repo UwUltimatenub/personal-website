@@ -2,7 +2,8 @@
 precision highp float;
 uniform vec2 resolution;
 uniform vec3 cursor;
-uniform vec3 pulse;
+uniform vec3 pulses[MAX_RIPPLES];
+uniform int pulseCount;
 uniform float time;
 uniform float dark;
 out vec4 color;
@@ -25,9 +26,14 @@ float surface(vec2 p) {
   }
   vec2 d = p - cursor.xy;
   z += .15*cursor.z*exp(-13.*dot(d,d));
-  float r = length(p - pulse.xy);
-  float wave = r - pulse.z*.68;
-  return z + .035*cos(39.*wave)*exp(-23.*wave*wave - 1.55*pulse.z);
+  // Add signed heights before shading so crossing waves reinforce or cancel.
+  for (int i = 0; i < pulseCount; i++) {
+    vec3 pulse = pulses[i];
+    float age = max(0., time - pulse.z);
+    float wave = length(p - pulse.xy) - age * .68;
+    z += .035*cos(39.*wave)*exp(-23.*wave*wave - 1.35*age);
+  }
+  return z;
 }
 
 // Reflect cool skylight, a warm floor and narrow seams between light panels.
